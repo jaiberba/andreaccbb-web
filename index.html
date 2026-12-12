@@ -199,6 +199,8 @@ textarea.fld{min-height:130px;resize:vertical;line-height:1.5}
 .tt img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#1a343b;transition:transform .2s}
 .tt:hover img{transform:translateY(-2px)}
 .tcov{position:relative}
+.free{position:absolute;left:7px;top:7px;padding:3px 9px;border-radius:999px;background:#2fbf71;color:#fff;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+#sGui{margin-top:2px}
 .vw{position:absolute;left:7px;bottom:7px;padding:2px 7px 2px 6px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:600 11.5px/1.4 system-ui,sans-serif;pointer-events:none;letter-spacing:.2px}
 .hcov .vw{left:5px;bottom:5px;font-size:10.5px;padding:1px 6px 1px 5px}
 .tt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:14px;font-weight:600;line-height:1.3}
@@ -323,6 +325,18 @@ textarea.fld{min-height:130px;resize:vertical;line-height:1.5}
   <div class="body" id="pBody">
     <p class="nada" id="pEmpty" hidden>Todavía no hemos contado nada de este país.</p>
     <button class="tog" id="pVis"><i></i><span>Hemos estado aquí</span></button>
+    <div id="sGui">
+      <div class="sec"><span id="gCount">Guías</span><span class="status" id="gStatus"></span></div>
+      <div class="ttg" id="gStatic"></div>
+      <div class="vgrid" id="gList"></div>
+      <form class="addf" id="gForm">
+        <input class="fld" id="gTit" placeholder="Nombre de la guía" maxlength="120" aria-label="Nombre de la guía">
+        <input class="fld" id="gUrl" type="url" inputmode="url" placeholder="Enlace a la guía (opcional si subes PDF)" aria-label="Enlace a la guía">
+        <div class="row"><button class="gbtn" type="button" id="gCovBtn">Elegir portada (opcional)</button><button class="gbtn" type="submit">Añadir enlace</button><button class="gbtn" type="button" id="gPdf">Subir PDF</button></div>
+        <input type="file" id="gCovNew" accept="image/*,.heic,.heif,image/heic,image/heif" hidden>
+        <input type="file" id="gFile" accept="application/pdf" hidden>
+      </form>
+    </div>
     <div id="sLug" hidden>
       <div class="sec"><span id="lugCount">Lugares que visitamos</span><button type="button" class="ttall" id="ttAll" hidden>Ver todo el país</button></div>
       <div class="lugs" id="lugList"></div>
@@ -354,18 +368,6 @@ textarea.fld{min-height:130px;resize:vertical;line-height:1.5}
         <input class="fld" id="vTit" placeholder="Título (opcional)" maxlength="120" aria-label="Título del vídeo">
         <div class="row"><button class="gbtn" type="button" id="vCovBtn">Elegir portada (opcional)</button><button class="gbtn" type="submit">Añadir vídeo</button></div>
         <input type="file" id="vCovNew" accept="image/*,.heic,.heif,image/heic,image/heif" hidden>
-      </form>
-    </div>
-    <div id="sGui">
-      <div class="sec"><span id="gCount">Guías</span><span class="status" id="gStatus"></span></div>
-      <div class="ttg" id="gStatic"></div>
-      <div class="vgrid" id="gList"></div>
-      <form class="addf" id="gForm">
-        <input class="fld" id="gTit" placeholder="Nombre de la guía" maxlength="120" aria-label="Nombre de la guía">
-        <input class="fld" id="gUrl" type="url" inputmode="url" placeholder="Enlace a la guía (opcional si subes PDF)" aria-label="Enlace a la guía">
-        <div class="row"><button class="gbtn" type="button" id="gCovBtn">Elegir portada (opcional)</button><button class="gbtn" type="submit">Añadir enlace</button><button class="gbtn" type="button" id="gPdf">Subir PDF</button></div>
-        <input type="file" id="gCovNew" accept="image/*,.heic,.heif,image/heic,image/heif" hidden>
-        <input type="file" id="gFile" accept="application/pdf" hidden>
       </form>
     </div>
   </div>
@@ -732,8 +734,9 @@ $('lugGo').onclick=startLug;$('lugName').addEventListener('keydown',e=>{if(e.key
 function staticGuides(list){const box=$('gStatic');box.textContent='';box.hidden=!list.length;
   for(const g of list){const a=document.createElement('a');a.className='tt';a.target='_blank';a.rel='noopener';if(okUrl(g.u))a.href=g.u;
     const im=document.createElement('img');im.loading='lazy';im.alt='Portada: '+g.t;im.src=g.f;
+    const cw=document.createElement('div');cw.className='tcov';const fr=document.createElement('b');fr.className='free';fr.textContent='Gratis';cw.append(im,fr);
     const s=document.createElement('span');s.textContent=g.t;const sm=document.createElement('small');sm.textContent='Abrir guía (Google Drive)';
-    a.append(im,s,sm);box.append(a)}}
+    a.append(cw,s,sm);box.append(a)}}
 /* ---------- vídeos y guías ---------- */
 const covSrc=v=>(typeof v.portadaUrl==='string'&&/^(blob:|guias\/|tiktok\/)/.test(v.portadaUrl))?v.portadaUrl:(v.portada?'/_blob/'+encodeURIComponent(String(v.portada)):'');
 const canUp=()=>!readOnly&&(!db||!!assets);
