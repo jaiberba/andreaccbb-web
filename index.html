@@ -396,12 +396,12 @@ const cssUrl=u=>{u=safeImg(u);return u?'url("'+u.replace(/[\\"\n\r\f]/g,c=>'\\'+
 const fotos=id=>(paises[id]&&Array.isArray(paises[id].fotos))?paises[id].fotos:[];
 const vids=id=>(paises[id]&&Array.isArray(paises[id].videos))?paises[id].videos:[];
 const guias=id=>(paises[id]&&Array.isArray(paises[id].guias))?paises[id].guias:[];
-const okUrl=u=>/^https:\/\/[^\s]+$/i.test(u);
+const okUrl=u=>/^https:\/\/[^\s]+$/i.test(u)||/^guias\/[a-z0-9-]+\.pdf$/.test(u);
 let TT={},HT={};
 const GU={
-  VNM:[{t:'Guía de Hanoi: recomendaciones y experiencias',u:'https://drive.google.com/file/d/1Okj6obUHDCwCL1J-Q-Y9WxUcdjLDBmAP/view',f:'guias/hanoi.jpg'}],
-  GTM:[{t:'Guía de Guatemala: recomendaciones y experiencias',u:'https://drive.google.com/file/d/1yfrSROoX3edwvT_gypIHLykKVzRh4WA5/view',f:'guias/guate.jpg'}],
-  PAN:[{t:'Guía Tribu Emberá (Panamá)',u:'https://drive.google.com/file/d/1TuXYQq3osAPZSlTqsudX3Z5CP7xDrz5D/view',f:'guias/embera.jpg'}]};
+  VNM:[{t:'Guía de Hanoi: recomendaciones y experiencias',u:'guias/hanoi.pdf',f:'guias/hanoi.jpg'}],
+  GTM:[{t:'Guía de Guatemala: recomendaciones y experiencias',u:'guias/guatemala.pdf',f:'guias/guate.jpg'}],
+  PAN:[{t:'Guía Tribu Emberá (Panamá)',u:'guias/embera.pdf',f:'guias/embera.jpg'}]};
 const gus=id=>GU[id]||[];
 const tts=id=>TT[id]||[];
 const hts=id=>HT[id]||[];
@@ -735,7 +735,7 @@ function staticGuides(list){const box=$('gStatic');box.textContent='';box.hidden
   for(const g of list){const a=document.createElement('a');a.className='tt';a.target='_blank';a.rel='noopener';if(okUrl(g.u))a.href=g.u;
     const im=document.createElement('img');im.loading='lazy';im.alt='Portada: '+g.t;im.src=g.f;
     const cw=document.createElement('div');cw.className='tcov';const fr=document.createElement('b');fr.className='free';fr.textContent='Gratis';cw.append(im,fr);
-    const s=document.createElement('span');s.textContent=g.t;const sm=document.createElement('small');sm.textContent='Abrir guía (Google Drive)';
+    const s=document.createElement('span');s.textContent=g.t;const sm=document.createElement('small');sm.textContent='Abrir guía (PDF)';
     a.append(cw,s,sm);box.append(a)}}
 /* ---------- vídeos y guías ---------- */
 const covSrc=v=>(typeof v.portadaUrl==='string'&&/^(blob:|guias\/|tiktok\/)/.test(v.portadaUrl))?v.portadaUrl:(v.portada?'/_blob/'+encodeURIComponent(String(v.portada)):'');
