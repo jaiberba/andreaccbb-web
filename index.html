@@ -563,7 +563,7 @@ function strip(){
 }
 
 /* ---------- panel ---------- */
-function openC(id){if(id!==sel)selPlace=null;{const h=$('hov');if(h){h.style.display='none';hovId=null}}setTimeout(routes,0);
+function openC(id){track('pais',{pais:cName(id)});if(id!==sel)selPlace=null;{const h=$('hov');if(h){h.style.display='none';hovId=null}}setTimeout(routes,0);
   if(!byId[id])return;sel=id;$('gdrawer').classList.remove('on');const p=byId[id].properties;
   G.controls().autoRotate=false;spin=false;
   fillPanel(true);$('panel').classList.add('on');document.body.classList.add('sheet');fit();refresh();
@@ -573,7 +573,7 @@ function zoomFor(id){const f=byId[id];if(!f||(!f.geometry&&!lugares(id).length))
   const g=f.geometry;if(!g){}else if(g.type==='MultiPolygon'){let best=null,bs=-1;for(const P of g.coordinates){let n=0;const w=x=>{if(typeof x[0]==='number')n++;else x.forEach(w)};w(P);if(n>bs){bs=n;best=P}}walk(best)}else walk(g.coordinates);
   const L=lugares(id);for(const l of L){a=Math.min(a,l.lat);b=Math.max(b,l.lat);c=Math.min(c,l.lng);d=Math.max(d,l.lng)}
   let span=Math.max(b-a,(d-c)*Math.cos((a+b)/2*Math.PI/180));if(d-c>180)return {alt:1.7};const L2=lugares(id);let ca=(a+b)/2,cc=(c+d)/2;if(L2.length){let a2=90,b2=-90,c2=180,d2=-180;for(const l of L2){a2=Math.min(a2,l.lat);b2=Math.max(b2,l.lat);c2=Math.min(c2,l.lng);d2=Math.max(d2,l.lng)}ca=(a2+b2)/2;cc=(c2+d2)/2}return {alt:Math.max(0.16,Math.min(1.7,span/38+0.1)),lat:ca,lng:cc}}
-function goPlace(i){const l=lugares(sel)[i];if(!l)return;selPlace=selPlace===l.n?null:l.n;renderLug(sel);renderTT(sel);renderHot(sel);try{refresh()}catch(_){}if(selPlace)($('sTT').hidden?$('sHot'):$('sTT')).scrollIntoView({behavior:'smooth',block:'start'});if(!selPlace)return;G.controls().autoRotate=false;spin=false;G.pointOfView({lat:l.lat,lng:l.lng,altitude:0.12},900)}
+function goPlace(i){const l=lugares(sel)[i];if(!l)return;if(selPlace!==l.n)track('lugar',{lugar:l.n,pais:cName(sel)});selPlace=selPlace===l.n?null:l.n;renderLug(sel);renderTT(sel);renderHot(sel);try{refresh()}catch(_){}if(selPlace)($('sTT').hidden?$('sHot'):$('sTT')).scrollIntoView({behavior:'smooth',block:'start'});if(!selPlace)return;G.controls().autoRotate=false;spin=false;G.pointOfView({lat:l.lat,lng:l.lng,altitude:0.12},900)}
 function closeP(){sel=null;lugPend=null;setTimeout(routes,0);$('panel').classList.remove('on');document.body.classList.remove('sheet');fit();refresh()}
 function fillPanel(full){
   const id=sel,p=byId[id].properties,d=paises[id]||{};
@@ -903,6 +903,24 @@ let titleDoc=null;
 $('titulo').addEventListener('change',()=>{if(readOnly)return;const v=$('titulo').value.trim()||'andreaccbb';$('titulo').value=v;document.title=v;if(db&&!readOnly&&titleDoc)titleDoc.set({titulo:v}).catch(()=>{})});
 
 /* ---------- arranque ---------- */
+/* ---------- analítica (Umami, sin cookies) ---------- */
+const UMAMI_ID='1efbf6ab-76b2-425a-b487-579aac62c99a';let umCache;
+const UM_ON=/(^|\.)andreaccbb\.com$/.test(location.hostname);
+function track(name,data){if(!UM_ON)return;try{
+  const ref=document.referrer&&!document.referrer.startsWith(location.origin)?document.referrer:'';
+  const p={website:UMAMI_ID,screen:screen.width+'x'+screen.height,language:navigator.language,title:document.title,hostname:location.hostname,url:location.pathname,referrer:ref};
+  if(name){p.name=String(name).slice(0,50);if(data){const d={};for(const k in data)d[k]=String(data[k]).slice(0,120);p.data=d}}
+  fetch('https://gateway.umami.is/api/send',{method:'POST',keepalive:true,credentials:'omit',headers:Object.assign({'Content-Type':'application/json'},umCache?{'x-umami-cache':umCache}:{}),body:JSON.stringify({type:'event',payload:p})}).then(r=>r.json()).then(j=>{if(j&&typeof j.cache==='string')umCache=j.cache}).catch(()=>{})}catch(_){}}
+const cName=id=>{const f=byId[id];return f?(f.properties.n||id):id};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
+  const tit=(a.querySelector('span')||a).textContent.trim().slice(0,100);const pais=sel?cName(sel):'';
+  if(/tiktok\.com/i.test(h))track('tiktok',{titulo:tit,pais});
+  else if(/^guias\/.+\.pdf$/.test(h))track('guia',{guia:h.slice(6,-4),pais:pais||'inicio'});
+  else if(/holafly/i.test(h))track('afiliado',{marca:'Holafly'});
+  else if(/iatiseguros/i.test(h))track('afiliado',{marca:'IATI'});
+  else if(/trip\.com/i.test(h)&&!a.classList.contains('hc'))track('afiliado',{marca:'Trip.com'});
+  else if(a.classList.contains('hc'))track('hotel',{hotel:(a.querySelector('.hn')||a).textContent.trim().slice(0,100),pais});
+  else if(/^mailto:/i.test(h))track('contacto');},true);
 async function boot(){
   try{const r=await fetch('countries.json');const gj=await r.json();feats=gj.features;for(const f of feats)byId[f.properties.id]=f;for(const c of CRU)byId[c.properties.id]=c}
   catch(e){$('loading').textContent='No se pudo cargar el mapa. Recarga la página.';return}
@@ -914,7 +932,7 @@ async function boot(){
   initGlobe();stats();strip();homeGuides();
   try{const r4=await fetch('paises.json');const pj=await r4.json();const m={};for(const k in pj)if(byId[k])m[k]=pj[k];paises=m;refresh()}catch(e){banner('No se pudieron cargar los viajes.')}
 }
-boot();
+boot();track();
 }
 </script>
 <div id="hov" aria-hidden="true"></div>
