@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://gateway.umami.is; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://gateway.umami.is; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
 <title>andreaccbb</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Nanum+Pen+Script&family=Gloock&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="vendor/globe.gl.min.js" as="script">
+<link rel="preload" href="countries.json" as="fetch" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Nanum+Pen+Script&family=Gloock&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" media="print" id="gf">
+<script>document.getElementById("gf").onload=function(){this.media="all"}</script>
 <style>
 /* VOICE: íntimo, de álbum de viaje; pocas palabras, mucho globo.
    IDEA: un globo de mesa nocturno donde cada país visitado lleva clavada una foto como un alfiler.
@@ -256,7 +260,7 @@ textarea.fld{min-height:130px;resize:vertical;line-height:1.5}
  #titulo{width:calc(100% - 118px)!important}
  #gdrawer{top:auto;width:100%;height:80vh;border-right:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(105%)}
  header{padding:14px 16px;right:0}
- .stats{gap:12px;font-size:13px;margin-top:4px}.stats b{font-size:15px}
+ .stats{gap:4px 9px;font-size:12px;margin-top:4px;max-width:calc(100% - 112px);flex-wrap:nowrap;white-space:nowrap}.stats b{font-size:14px;margin-right:3px}
  .note{display:none}
  .tools{display:contents}
  .search{position:fixed;top:12px;right:16px;width:min(40vw,160px);z-index:4}
@@ -382,7 +386,7 @@ textarea.fld{min-height:130px;resize:vertical;line-height:1.5}
 </div>
 <div class="banner" id="banner" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js" integrity="sha384-1uolMBZ25k3zJcNwCLEv49+L+m2dZudqAzsoSAJfQTzDCSBxJzrMuZ2dkp/5JKiT" crossorigin="anonymous"></script>
+<script src="vendor/globe.gl.min.js" integrity="sha384-1uolMBZ25k3zJcNwCLEv49+L+m2dZudqAzsoSAJfQTzDCSBxJzrMuZ2dkp/5JKiT"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -562,7 +566,7 @@ function strip(){
   s.textContent='';
   if(!v.length){const e=document.createElement('div');e.className='empty';e.textContent=readOnly?'Pronto habrá viajes por aquí.':'Aún no hay países marcados. Toca uno en el globo para empezar.';s.append(e);return}
   for(const c of CRU){const id=c.properties.id;if(!hasVid(id))continue;const b=document.createElement('button');b.className='chip cru';const i=document.createElement('i');i.style.backgroundImage='url("crucero.svg")';const t=document.createElement('span');t.textContent=c.properties.cl||c.properties.n;b.append(i,t);b.onclick=()=>openC(id);s.append(b)}
-  for(const id of v){const b=document.createElement('button');b.className='chip';const i=document.createElement('i');const ph=fotos(id),tt=tts(id);const im=ph[0]?src(ph[0]):(tt[0]?tt[0].f:'');if(im)i.style.backgroundImage=cssUrl(im);const t=document.createElement('span');t.textContent=byId[id].properties.n;b.append(i,t);b.onclick=()=>openC(id);s.append(b)}
+  for(const id of v){const b=document.createElement('button');b.className='chip';const i=document.createElement('i');const ph=fotos(id),tt=tts(id);const im=ph[0]?src(ph[0]):(tt[0]?String(tt[0].f).replace('tiktok/c/','tiktok/t/'):'');if(im)i.style.backgroundImage=cssUrl(im);const t=document.createElement('span');t.textContent=byId[id].properties.n;b.append(i,t);b.onclick=()=>openC(id);s.append(b)}
 }
 
 /* ---------- panel ---------- */
