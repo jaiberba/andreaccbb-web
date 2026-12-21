@@ -531,7 +531,7 @@ function initGlobe(){
     .htmlElementsData(pins()).htmlElement(makePin).htmlAltitude(0.02).htmlTransitionDuration(0);
   if(typeof G.htmlElementVisibilityModifier==='function')G.htmlElementVisibilityModifier((e,v)=>{e.style.opacity=v?1:0;e.style.pointerEvents=v?'auto':'none'});
   const m=G.globeMaterial();m.color.set(C.sea);if(m.emissive)m.emissive.set('#06222a');if('shininess' in m)m.shininess=6;
-  const ctl=G.controls();ctl.autoRotate=true;ctl.autoRotateSpeed=0.35;ctl.enableDamping=true;ctl.dampingFactor=0.12;ctl.rotateSpeed=0.6;ctl.zoomSpeed=0.8;
+  const ctl=G.controls();ctl.autoRotate=true;ctl.autoRotateSpeed=-0.35;ctl.enableDamping=true;ctl.dampingFactor=0.12;ctl.rotateSpeed=0.6;ctl.zoomSpeed=0.8;
   el.addEventListener('pointerdown',()=>{ctl.autoRotate=false;spin=false});
   G.pointOfView({lat:25,lng:-10,altitude:2.4});
   try{G.renderer().setPixelRatio(Math.min(devicePixelRatio||1,1.75))}catch(e){}
